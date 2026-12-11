@@ -28,7 +28,7 @@ def extract(imgs,key):
     content=[{'type':'text','text':prompt}]
     for im in imgs:
         im.thumbnail((1600,1600)); buf=io.BytesIO(); im.save(buf,format='JPEG',quality=88); content.append({'type':'image_url','image_url':{'url':'data:image/jpeg;base64,'+base64.b64encode(buf.getvalue()).decode()}})
-    r=requests.post('https://openrouter.ai/api/v1/chat/completions',headers=headers,json={'model':'openrouter/free','messages':[{'role':'user','content':content}],'max_tokens':4096,'temperature':0},timeout=90)
+    r=requests.post('https://openrouter.ai/api/v1/chat/completions',headers=headers,json={'model':'openrouter/free','messages':[{'role':'user','content':content}],'max_tokens':4096,'temperature':0,'reasoning':{'enabled':False}},timeout=90)
     if r.status_code==429:
         raise ValueError('Free AI is rate-limited or temporarily busy. Wait and try again. No paid model was requested.')
     if r.status_code==401:
