@@ -34,7 +34,7 @@ def extract(imgs,key):
     if r.status_code==401:
         raise ValueError('OpenRouter rejected the API key. Check Streamlit secrets.')
     if not r.ok:
-    raise ValueError(f"OpenRouter {r.status_code}: {r.text}")
+        raise ValueError(f"OpenRouter {r.status_code}: {r.text}")
     data=r.json()
     if data.get('error'):
         raise ValueError('OpenRouter: '+str(data['error'].get('message','AI request failed')) if isinstance(data['error'],dict) else 'OpenRouter returned an error.')
