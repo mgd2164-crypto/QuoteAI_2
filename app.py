@@ -28,7 +28,7 @@ def extract(imgs,key):
     content=[{'type':'text','text':prompt}]
     for im in imgs:
         im.thumbnail((1600,1600)); buf=io.BytesIO(); im.save(buf,format='JPEG',quality=88); content.append({'type':'image_url','image_url':{'url':'data:image/jpeg;base64,'+base64.b64encode(buf.getvalue()).decode()}})
-    r=requests.post('https://openrouter.ai/api/v1/chat/completions',headers=headers,json={'model':'openrouter/free','messages':[{'role':'user','content':content}],'max_tokens':1500,'temperature':0},timeout=90)
+    r=requests.post('https://openrouter.ai/api/v1/chat/completions',headers=headers,json={'model':'openrouter/free','messages':[{'role':'user','content':content}],'max_tokens':4096,'temperature':0},timeout=90)
     if r.status_code==429:
         raise ValueError('Free AI is rate-limited or temporarily busy. Wait and try again. No paid model was requested.')
     if r.status_code==401:
@@ -43,7 +43,11 @@ def extract(imgs,key):
     if isinstance(text,list):
         text='\n'.join(part.get('text','') for part in text if isinstance(part,dict) and isinstance(part.get('text'),str))
     if not isinstance(text,str) or not text.strip():
-        raise ValueError('The free AI returned no usable text. Try again later.')
+        raise ValueError(
+    f"Model: {data.get('model')} | "
+    f"Finish reason: {choices[0].get('finish_reason') if choices else 'No choices'} | "
+    f"Usage: {data.get('usage')}"
+)
     try:
         obj=json.loads(text[text.index('{'):text.rindex('}')+1])
     except (ValueError,TypeError):
