@@ -33,7 +33,8 @@ def extract(imgs,key):
         raise ValueError('Free AI is rate-limited or temporarily busy. Wait and try again. No paid model was requested.')
     if r.status_code==401:
         raise ValueError('OpenRouter rejected the API key. Check Streamlit secrets.')
-    r.raise_for_status()
+    if not r.ok:
+    raise ValueError(f"OpenRouter {r.status_code}: {r.text}")
     data=r.json()
     if data.get('error'):
         raise ValueError('OpenRouter: '+str(data['error'].get('message','AI request failed')) if isinstance(data['error'],dict) else 'OpenRouter returned an error.')
